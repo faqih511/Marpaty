@@ -1,9 +1,10 @@
 import streamlit as st
 import uuid
 from io import BytesIO
+import qrcode
 
 
-BASE_URL = "https://streamlit.app"
+BASE_URL = "https://marpaty-app.streamlit.app/"
 
 @st.cache_resource
 def get_database():
@@ -38,12 +39,12 @@ if not room_code:
             st.subheader("1. Undang Anggota")
             st.write("Scan QR Code di samping atau bagikan link ini:")
             st.code(link_anggota)
-        # with col2:
-        #     # Generate QR Code
-        #     qr = qrcode.make(link_anggota)
-        #     buf = BytesIO()
-        #     qr.save(buf, format="PNG")
-        #     st.image(buf.getvalue(), width=200, caption=f"Room: {kode}")
+        with col2:
+            # Generate QR Code
+            qr = qrcode.make(link_anggota)
+            buf = BytesIO()
+            qr.save(buf, format="PNG")
+            st.image(buf.getvalue(), width=200, caption=f"Room: {kode}")
 
         st.divider()
         st.subheader("2. Status Pengisian")
