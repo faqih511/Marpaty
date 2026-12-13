@@ -61,7 +61,7 @@ if not room_code:
                 # Input tersedia di variabel: jawaban_masuk
                 # Formatnya: {'NamaAnggota': {'Tugas1': skor, 'Tugas2': skor}}
                 # ====================================================
-                st.success("Pembagian tugas selesai! (Tampilkan hasil di sini)")
+                st.success(f"{jawaban_masuk}")
         else:
             st.info("Menunggu anggota mengisi dari HP masing-masing...")
 
