@@ -1,7 +1,8 @@
 import streamlit as st
 import uuid
 from io import BytesIO
-# import qrcode
+import qrcode
+import devider
 
 
 BASE_URL = "https://marpaty-app.streamlit.app/"
@@ -15,7 +16,7 @@ room_code = st.query_params.get("room")
 
 if not room_code:
    
-    st.title("⚖️ Pembagi Tugas Kelompok Adil")
+    st.title("Pembagi Tugas Kelompok Adil")
     tugas_input = st.text_area(
         "Masukkan daftar tugas (pisahkan per baris):", 
         "Buat Bab 1\nDesain Presentasi\nCari Referensi"
@@ -39,29 +40,53 @@ if not room_code:
             st.subheader("1. Undang Anggota")
             st.write("Scan QR Code di samping atau bagikan link ini:")
             st.code(link_anggota)
-        # with col2:
-        #     # Generate QR Code
-        #     qr = qrcode.make(link_anggota)
-        #     buf = BytesIO()
-        #     qr.save(buf, format="PNG")
-        #     st.image(buf.getvalue(), width=200, caption=f"Room: {kode}")
+        with col2:
+
+            qr = qrcode.make(link_anggota)
+            buf = BytesIO()
+            qr.save(buf, format="PNG")
+            st.image(buf.getvalue(), width=200, caption=f"Room: {kode}")
 
         st.divider()
         st.subheader("2. Status Pengisian")
-        if st.button("🔄 Refresh Data Masuk"):
+        if st.button("Refresh Data Masuk"):
             st.rerun()
 
         jawaban_masuk = db[kode]["jawaban"]
         if jawaban_masuk:
             st.write(f"**{len(jawaban_masuk)} anggota** sudah mengisi:", list(jawaban_masuk.keys()))
 
-            if st.button("🚀 Hitung Pembagian Tugas!", type="primary"):
-                # ====================================================
-                # TEMPELKAN LOGIKA PEMBAGIAN TUGAS ANDA DI SINI
-                # Input tersedia di variabel: jawaban_masuk
-                # Formatnya: {'NamaAnggota': {'Tugas1': skor, 'Tugas2': skor}}
-                # ====================================================
-                st.success(f"{jawaban_masuk}")
+            if st.button("Hitung Pembagian Tugas!", type="primary"):
+                anggota_list = list(jawaban_masuk.keys())
+                daftar_tugas_formatted = devider.siapkan_daftar_tugas(
+                    db[kode]["tugas"],
+                    jawaban_masuk
+                )
+
+                jumlah_tugas = len(daftar_tugas_formatted)
+                jumlah_anggota = len(anggota_list)
+
+                if jumlah_tugas < jumlah_anggota:
+                    st.warning("Jumlah tugas lebih sedikit daripada jumlah anggota (min_tugas_per_orang=1 mungkin tidak terpenuhi).")
+                    min_t = 0
+                else:
+                    min_t = 1
+
+                try:
+                    hasil = devider.bagi_tugas_adil(
+                        anggota=anggota_list,
+                        daftar_tugas=daftar_tugas_formatted,
+                        min_tugas_per_orang=min_t
+                    )
+
+                    st.subheader("Hasil Pembagian Tugas")
+                    for nama, data in hasil.items():
+                        st.markdown(f"**{nama}** (Total beban: {data['total_beban']})")
+                        for item in data["tugas"]:
+                            st.write(f"- {item['nama']} (Skor: {item['skor']})")
+
+                except ValueError as e:
+                    st.error(f"Gagal membagi tugas: {e}")
         else:
             st.info("Menunggu anggota mengisi dari HP masing-masing...")
 
@@ -70,7 +95,7 @@ else:
     if room_code not in db:
         st.error("Room tidak ditemukan atau sesi sudah berakhir.")
     else:
-        st.title(f"📝 Nilai Kesulitan Tugas")
+        st.title(f"Nilai Kesulitan Tugas")
         st.caption(f"Kode Room: {room_code}")
         nama = st.text_input("Masukkan Nama Kamu:")
 
@@ -81,6 +106,6 @@ else:
         if st.button("Kirim Jawaban", type="primary"):
             if nama.strip():
                 db[room_code]["jawaban"][nama.strip()] = skor
-                st.success("✅ Jawaban terkirim! Silakan lihat hasil pembagian di layar ketua.")
+                st.success("Jawaban terkirim! Silakan lihat hasil pembagian di layar ketua.")
             else:
-                st.warning("⚠️ Tolong isi nama kamu terlebih dahulu.")
+                st.warning("Tolong isi nama kamu terlebih dahulu.")
