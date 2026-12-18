@@ -1,7 +1,7 @@
 import streamlit as st
 import uuid
 from io import BytesIO
-import qrcode
+# import qrcode
 import devider
 
 
@@ -40,12 +40,12 @@ if not room_code:
             st.subheader("1. Undang Anggota")
             st.write("Scan QR Code di samping atau bagikan link ini:")
             st.code(link_anggota)
-        with col2:
+        # with col2:
 
-            qr = qrcode.make(link_anggota)
-            buf = BytesIO()
-            qr.save(buf, format="PNG")
-            st.image(buf.getvalue(), width=200, caption=f"Room: {kode}")
+        #     qr = qrcode.make(link_anggota)
+        #     buf = BytesIO()
+        #     qr.save(buf, format="PNG")
+        #     st.image(buf.getvalue(), width=200, caption=f"Room: {kode}")
 
         st.divider()
         st.subheader("2. Status Pengisian")
